@@ -1,7 +1,7 @@
 ---
 import '../styles/global.css';
 import type { Copy } from '../data/fa';
-import { GA_ID } from '../data/site';
+import { CLARITY_ID, GA_ID } from '../data/site';
 import SignupSource from '../components/SignupSource.astro';
 interface Props { c: Copy }
 const { c } = Astro.props;
@@ -39,6 +39,17 @@ const og = new URL('/og.jpg', site).href;
           gtag('config', GA_ID);
         </script>
       </>
+    )}
+    {CLARITY_ID && (
+      <script is:inline define:vars={{ CLARITY_ID }}>
+        window.clarity = window.clarity || function () { (window.clarity.q = window.clarity.q || []).push(arguments); };
+        (function () {
+          var s = document.createElement('script');
+          s.async = true;
+          s.src = 'https://www.clarity.ms/tag/' + encodeURIComponent(CLARITY_ID);
+          document.head.appendChild(s);
+        })();
+      </script>
     )}
   </head>
   <body><slot /><SignupSource /></body>
