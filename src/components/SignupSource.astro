@@ -1,0 +1,49 @@
+---
+/**
+ * Tells the dashboard where a visitor came from: on the click of any link into it, adds
+ * this page's UTM tags, the site that sent the visitor here (its host), the page and
+ * button, and the seconds spent on the page (lp_s). The dashboard keeps them with the
+ * account it opens (its lib/signup-source.ts) and the admin's Funnel shows them.
+ * Nothing is stored in the browser, so it needs no consent.
+ */
+import { APP_URL } from '../data/site';
+---
+<script is:inline define:vars={{ appUrl: APP_URL }}>
+  (() => {
+    const started = performance.now();
+    const here = new URLSearchParams(location.search);
+    const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'];
+    let referrer = '';
+    try {
+      const host = document.referrer ? new URL(document.referrer).host : '';
+      if (host && host !== location.host) referrer = host;
+    } catch {}
+
+    const tag = (event) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!link || !link.href.startsWith(appUrl)) return;
+      const url = new URL(link.href);
+      for (const key of UTM) {
+        const value = here.get(key);
+        if (value && !url.searchParams.has(key)) url.searchParams.set(key, value);
+      }
+      if (referrer) url.searchParams.set('ref', referrer);
+      url.searchParams.set('lp', location.pathname);
+      // The same area names as this page's analytics (Landing.astro): data-area, else the section.
+      const section = link.closest('[data-area], section[id], header, footer, nav');
+      const where = section
+        ? section.dataset.area || section.id || section.tagName.toLowerCase()
+        : 'page';
+      // A pricing card's button names its plan.
+      const label = (link.dataset.plan || link.dataset.cta || link.textContent || '')
+        .trim()
+        .replace(/\s+/g, ' ');
+      url.searchParams.set('lp_cta', `${where}:${label}`.slice(0, 80));
+      url.searchParams.set('lp_s', String(Math.round((performance.now() - started) / 1000)));
+      link.href = url.href;
+    };
+    // Before the browser follows it: a left click, a middle click, or a keyboard Enter.
+    document.addEventListener('click', tag, true);
+    document.addEventListener('auxclick', tag, true);
+  })();
+</script>

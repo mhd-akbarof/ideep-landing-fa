@@ -2,6 +2,7 @@
 import '../styles/global.css';
 import type { Copy } from '../data/fa';
 import { GA_ID } from '../data/site';
+import SignupSource from '../components/SignupSource.astro';
 interface Props { c: Copy }
 const { c } = Astro.props;
 const site = (Astro.site ?? new URL('https://ideep.ir')).origin;
@@ -40,5 +41,5 @@ const og = new URL('/og.jpg', site).href;
       </>
     )}
   </head>
-  <body><slot /></body>
+  <body><slot /><SignupSource /></body>
 </html>
